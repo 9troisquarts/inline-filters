@@ -140,6 +140,13 @@
   color: var(--wand-filter-color)
 }
 
+.wand__inline-filter__option--is-disabled,
+.wand__inline-filter__option--is-disabled:hover {
+  cursor: not-allowed;
+  background-color: transparent;
+  color: rgba(0, 0, 0, 0.25);
+}
+
 .wand__inline-filter__options-container, .wand__inline-filter__footer {
   margin-left: -16px;
   margin-right: -16px;

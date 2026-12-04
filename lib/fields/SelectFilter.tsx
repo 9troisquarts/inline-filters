@@ -59,6 +59,10 @@ const filterOptionsBySearch = (options: OptionType[], search: string | undefined
   return filteredOptions.filter(o => o && (isBaseOption(o) || o.options.length > 0));
 }
 
+const selectableValues = (options: OptionType[]): string[] => (
+  flattenOptions(options).filter(o => !o.disabled).map(o => o.value?.toString())
+);
+
 const flattenOptions = (options: OptionType[]): BaseOption[] => {
   return options.reduce((acc, o) => {
     if(isBaseOption(o)) return [...acc, o];
@@ -96,7 +100,7 @@ const SelectFilter: React.FC<FilterProps> = props => {
     partiallySelected,
     unSelectAll,
     selectAll
-  } = useSelections<ValueType>(flattenOptions(options).map(o => o.value?.toString()), castValue(value));
+  } = useSelections<ValueType>(selectableValues(options), castValue(value));
 
   const [search, setSearch] = useState<string | undefined>(undefined);
   const [popoverIsOpen, setPopoverIsOpen] = useState<boolean>(false);
@@ -137,7 +141,7 @@ const SelectFilter: React.FC<FilterProps> = props => {
   }
 
   const onSelectAll = () => {
-    const nextValues = flattenOptions(options).map(o => o.value.toString());
+    const nextValues = selectableValues(options);
     setSelected(nextValues);
     selectAll();
   }
@@ -278,7 +282,11 @@ const SelectFilter: React.FC<FilterProps> = props => {
       <div className={`wand__inline-filter__filter ${currentOptions.length > 0 ? 'wand__inline-filter__filter--filled' : ''} ${currentOptions.length > 0 || popoverIsOpen ? 'wand__inline-filter__filter--focused' : ''}`}>
         <Space>
           <span className="wand__inline-filter__label">
-            {field.label}
+            {field.tooltip ? (
+              <Tooltip title={field.tooltip}>
+                <span>{field.label}</span>
+              </Tooltip>
+            ) : field.label}
             {currentOptions.length > 0 && !multiple && (
               <span>
                 &nbsp;:&nbsp;
@@ -347,16 +355,35 @@ const Option = ({ option, selectedValues, showCheck = false, onSelect }: { optio
     )
 
   const checked = selectedValues?.includes(option.value);
-  return (
-    <div className={`wand__inline-filter__option ${checked ? 'wand__inline-filter__option--is-selected' : ''}`} onClick={() => handleSelect(option)}>
+  const disabled = !!option.disabled;
+  const className = [
+    'wand__inline-filter__option',
+    checked ? 'wand__inline-filter__option--is-selected' : undefined,
+    disabled ? 'wand__inline-filter__option--is-disabled' : undefined,
+  ].filter(Boolean).join(' ');
+
+  const content = (
+    <div
+      className={className}
+      aria-disabled={disabled || undefined}
+      onClick={disabled ? undefined : () => handleSelect(option)}
+    >
       <Space>
         {showCheck && (
-          <Checkbox checked={checked} />
+          <Checkbox checked={checked} disabled={disabled} />
         )}
         {option.children || option.label}
       </Space>
     </div>
-  )
+  );
+
+  if (!option.tooltip) return content;
+
+  return (
+    <Tooltip title={option.tooltip} placement="right">
+      {content}
+    </Tooltip>
+  );
 }
 
 export default SelectFilter;
