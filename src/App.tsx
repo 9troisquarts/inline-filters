@@ -130,6 +130,7 @@ const schema: InlineFilterSchema = [
   {
     name: 'locales',
     label: 'Langue',
+    tooltip: 'Langue de diffusion',
     input: {
       type: 'select',
       inputProps: {
@@ -141,6 +142,12 @@ const schema: InlineFilterSchema = [
           {
             label: 'Français',
             value: '66acd108bb43928b44877466'
+          },
+          {
+            label: 'Allemand',
+            value: '66acd108bb43928b44877468',
+            disabled: true,
+            tooltip: 'Bientôt disponible'
           }
         ],
         multiple: true,

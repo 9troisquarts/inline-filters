@@ -23,6 +23,10 @@ export type BaseOption = {
   value: string;
   label: string;
   children?: React.ReactNode[] | React.ReactNode;
+  /** Displayed but not selectable (greyed out, ignored by "select all"). */
+  disabled?: boolean;
+  /** Tooltip shown on hover, e.g. the reason why the option is disabled. */
+  tooltip?: React.ReactNode;
 }
 
 export type OptionType = BaseOption | OptionWithChildren;
@@ -138,6 +142,8 @@ export type InputType =
 export type FieldItemType = {
   label?: string;
   title?: string;
+  /** Tooltip shown on hover of the filter label (select filters). */
+  tooltip?: React.ReactNode;
   icon?: React.ReactNode | string;
   toggleable?: boolean;
   input: InputType;
